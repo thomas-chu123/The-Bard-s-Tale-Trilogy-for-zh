@@ -30,3 +30,9 @@
 安裝 .NET 8 SDK，先用 BepInEx 793 執行遊戲產生 interop，再執行 ./macos/build.sh。非預設位置可傳入遊戲資料夾作為第一個參數。腳本使用遊戲旁的 dotnet、BepInEx/core 和 BepInEx/interop 編譯，從 v1.0.1 取用字型和翻譯，修正多行格式並替換 DLL。輸出 macos/Bard-ZH-macOS.zip 及 .sha256，不包含遊戲、interop 或快取。
 
 打包後執行 bash macos/test_installer.sh。測試會解壓 ZIP，使用暫存的 Steam 目錄及模擬啟動腳本，不啟動真正的遊戲。
+
+### 戰鬥翻譯診斷
+
+2.1.0 的 ZHLocalizer.dll 與 combat_translations.txt 請一併更新。遊戲執行期間可在遊戲目錄的 BepInEx/LogOutput.log 搜尋「[Combat]」。Untranslated 表示疑似漏翻，Timeout 表示規則比對逾時。記錄包含原句及可能的角色名稱，每次啟動最多收錄 300 個不同短句。關閉遊戲後請在下次啟動前保存需要的片段。
+
+開發時在專案根目錄執行 `dotnet run --project tests` 可用 .NET 8 驗證戰鬥字典。

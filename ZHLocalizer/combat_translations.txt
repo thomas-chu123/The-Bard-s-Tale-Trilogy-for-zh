@@ -4,6 +4,10 @@
 # 第一階段：請先使用正則表示式將結構重組，但保留英文動詞。
 # 第二階段：在檔案底部定義動詞替換規則 (使用 \bword\b 確保精準匹配)。
 
+# 先將附帶中毒的傷害句拆成一般傷害與結果，兼用於暴擊及多段命中。
+\bof damage,\s*poisoning (?:him|her|it|them)!::ZH::of damage.並使其中毒！
+\bslams(?=\s+(?!(?:at|on)\s)[^,]+,\s*and (?:critically )?hits\b)::ZH::smashes at
+
 # === 魔法攻擊與擊殺 ===
 (?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts\s+(.*?)\s+at\s+(?:an?\s+|some\s+|the\s+)?(.*?)\s+and\s+.*?\s+(him|her|it|them)\s+for\s+(\d+)\s+points?\s+of\s+damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 施放了 $2，造成 $5 點傷害，並將其擊殺！
 (?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts\s+(.*?)\s+at\s+(?:an?\s+|some\s+|the\s+)?(.*?)\s+and\s+.*?\s+(him|her|it|them)\s+for\s+(\d+)\s+points?\s+of\s+damage\.::ZH::$1 對 $3 施放了 $2，造成 $5 點傷害。
@@ -11,32 +15,50 @@ One is .*? for (\d+) points? of damage,\s*killing\s+(him|her|it|them)!::ZH::其�
 One is .*? for (\d+) points? of damage\.::ZH::其中一個受到 $1 點傷害。
 
 # === 物理攻擊暴擊與擊殺 ===
-(?:An?\s+|Some\s+|The\s+)?(.*?)[\s,]+leaping out of the shadows,\s*(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits (\d+) times for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 從陰影中躍出，對 $3 $2，命中 $4 次，共造成 $5 點暴擊傷害，將其擊殺！
-(?:An?\s+|Some\s+|The\s+)?(.*?)[\s,]+leaping out of the shadows,\s*(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 從陰影中躍出，對 $3 $2，造成 $4 點暴擊傷害，將其擊殺！
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits (\d+) times for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 $2，命中 $4 次，共造成 $5 點傷害，並將其擊殺！
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 $2，造成 $4 點傷害，並將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)[\s,]+leaping out of the shadows,\s*(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits (\d+) times for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 從陰影中躍出，對 $3 {verb}，命中 $4 次，共造成 $5 點暴擊傷害，將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)[\s,]+leaping out of the shadows,\s*(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 從陰影中躍出，對 $3 {verb}，造成 $4 點暴擊傷害，將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits (\d+) times for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 {verb}，命中 $4 次，共造成 $5 點暴擊傷害，並將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits (\d+) times for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 {verb}，命中 $4 次，共造成 $5 點傷害，並將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 {verb}，造成 $4 點暴擊傷害，並將其擊殺！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits for\s+(\d+)\s+points?\s+of damage,\s*killing\s+(him|her|it|them)!::ZH::$1 對 $3 {verb}，造成 $4 點傷害，並將其擊殺！
 
 # === 物理攻擊一般命中與未命中 ===
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits (\d+) times for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 $2，命中 $4 次，共造成 $5 點傷害。
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 $2，造成 $4 點傷害。
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*but misses because the .*? is too far away!::ZH::$1 對 $3 $2，但是因為距離太遠而未命中！
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*but misses!::ZH::$1 對 $3 $2，但是未命中！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits (\d+) times for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 {verb}，命中 $4 次，共造成 $5 點暴擊傷害。
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits (\d+) times for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 {verb}，命中 $4 次，共造成 $5 點傷害。
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and critically hits for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 {verb}，造成 $4 點暴擊傷害。
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*and hits for\s+(\d+)\s+points?\s+of damage\.::ZH::$1 對 $3 {verb}，造成 $4 點傷害。
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*but misses because the .*? is too far away!::ZH::$1 對 $3 {verb}，但是因為距離太遠而未命中！
+(?:An?\s+|Some\s+|The\s+)?(.*?)\s+(swings|slashes|kicks|bites|gnaws|strikes|punches|lunges|spits|breathes|throws.*?|shoots.*?|fires.*?|hurls.*?|attacks|stabs|pierces|smashes|crushes|claws|pecks|stings|whips|tears)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*but misses!::ZH::$1 對 $3 {verb}，但是未命中！
 
 (?:An?\s+|Some\s+|The\s+)?(.*?)\s+attacks\s+(?:an?\s+|some\s+|the\s+)?(.*?),\s*but misses\.::ZH::$1 攻擊 $2，但是未命中。
 
 # === 其他魔法狀態 ===
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts a spell on the party\.\.\.\s*the party resists!::ZH::$1 對隊伍施放了法術...但隊伍抵抗了！
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts a spell on the party\.\.\.::ZH::$1 對隊伍施放了法術...
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts a spell at\s+(?:an?\s+|some\s+|the\s+)?(.*?)\.::ZH::$1 對 $2 施放了法術。
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts\s+(.*?)\s+on\s+(himself|herself|itself|themselves)\.::ZH::$1 對自己施放了 $2。
-(?:An?\s+|Some\s+|The\s+)?(.*?)\s+casts\s+(.*?)\s+on\s+(.*?)\.::ZH::$1 對 $3 施放了 $2。
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+attacks\s+(?:an?\s+|some\s+|the\s+)?([^,.!]+?),\s*but\s+(?:he|she|it|they)\s+dodges?[.!]::ZH::$1 攻擊 $2，但被閃開了！
+# 先翻譯結果，再處理施法目標，避免把省略號拆開。
+,\s*but\s+(?:(?:it|the target)\s+)?(?:is|are)\s+out of range[!.]::ZH::，但目標超出射程！
+,\s*but\s+(?:it|the spell)\s+has\s+no\s+effect[.!]::ZH::，但毫無效果！
+,\s*but\s+([^,.!]+?)\s+(?:is|are)\s+immune[.!]::ZH::，但 $1 免疫！
+,\s*but\s+([^,.!]+?)\s+dodges?(?: it)?[.!]::ZH::，但 $1 閃開了！
+(?:\.{3}|…|,\s*but)\s*the party resists?(?: it)?[.!]::ZH::，但隊伍抵抗了法術！
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+casts\s+a spell\s+(?:at|on)\s+the party(?=，|[.…])::ZH::$1 對隊伍施放了法術
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+casts\s+([^.!?。！]+?)\s+(?:at|on)\s+the party(?=，|[.…])::ZH::$1 對隊伍施放了 $2
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+casts\s+([^.!?。！]+?)\s+on\s+(?:himself|herself|itself|themselves)(?=，|[.…])::ZH::$1 對自己施放了 $2
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+casts\s+a spell\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?([^,.!，]+?)(?=，|[.…])::ZH::$1 對 $2 施放了法術
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+casts\s+([^.!?。！]+?)\s+(?:at|on)\s+(?:an?\s+|some\s+|the\s+)?([^,.!，]+?)(?=，|[.…])::ZH::$1 對 $3 施放了 $2
+(施放了[^。！,.，]*?)\.{3}::ZH::$1……
+(施放了[^。！,.，]*?)\.::ZH::$1。
+(?:An?\s+|Some\s+|The\s+)?([^.!?。！]+?)\s+repels?\s+it[.!]::ZH::$1 抵擋了法術！
+(?:An?\s+|Some\s+)?([^.!?。！]+?)\s+resists?\s+it[.!]::ZH::$1 抵抗了法術！
 
 # === 其他狀態 ===
-The\s+(.*?)\s+advances!::ZH::$1 逼近了！
-the party resists!::ZH::隊伍抵抗了法術！
+The\s+(.*?)\s+advances?[!.]::ZH::$1逼近了！
+the party resists?(?: it)?[.!]::ZH::隊伍抵抗了法術！
 You still face\s+(.*?)\.?$::ZH::前方還有 $1
 
-# === 第二階段：動詞翻譯字典 ===
+點傷害。並使其中毒！::ZH::點傷害，並使其中毒！
+點暴擊傷害。並使其中毒！::ZH::點暴擊傷害，並使其中毒！
+# [verbs]
+# 僅替換 {verb} 對應的第二個捕獲群組
 \bswings\b::ZH::揮砍
 \bslashes\b::ZH::劈砍
 \bkicks\b::ZH::踢擊
@@ -53,3 +75,12 @@ You still face\s+(.*?)\.?$::ZH::前方還有 $1
 \bclaws\b::ZH::爪擊
 \bsmashes\b::ZH::猛砸
 \btears\b::ZH::撕扯
+\bpunches\b::ZH::揮拳
+\bspits\b::ZH::吐擊
+\bbreathes\b::ZH::噴吐
+\bstabs\b::ZH::刺擊
+\bpierces\b::ZH::穿刺
+\bcrushes\b::ZH::碾壓
+\bpecks\b::ZH::啄擊
+\bstings\b::ZH::螫刺
+\bwhips\b::ZH::鞭擊

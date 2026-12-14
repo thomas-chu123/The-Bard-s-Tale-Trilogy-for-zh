@@ -19,9 +19,12 @@ fetch 'https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-m
 fetch 'https://github.com/pmanyeh/The-Bard-s-Tale-Trilogy-for-zh/releases/download/Release_1.0.1/TheBardsTaleTrilogy_ZH_Mod_for_x64_v1.0.1.zip' zh.zip d48189688f0696afdc978eee8f22ae9ca65f3a99fdb4360ee7604a961ff5f45d
 unzip -q "$work/be.zip" -d "$work/mod"
 unzip -q "$work/zh.zip" 'BepInEx/plugins/*' -d "$work/mod"
+# Carry the corrected chest template into the upstream macOS dictionary.
+chest=$(grep -A2 '^KEY: CHEST_ROGUE_AUTO_DISARM$' ../ZHLocalizer/btr_localization_zh.txt | grep '^  EN: ')
+CHEST="$chest" perl -i -pe 'if (/^KEY: /) { $active = /^KEY: CHEST_ROGUE_AUTO_DISARM\r?$/ } if ($active && s/^  EN:[^\r\n]*/$ENV{CHEST}/) { ++$count } END { die "Missing or duplicate chest template" unless $count == 1 }' "$work/mod/BepInEx/plugins/btr_localization_zh.txt"
 # Unity expects multiline translation delimiters on separate lines.
 perl -i -pe 'if (/^  EN:@@(.+)@@\r?$/) { $v=$1; $v =~ s/\\n/\r\n/g; $_="  EN:\@\@\r\n$v\r\n\@\@\r\n"; }' "$work/mod/BepInEx/plugins/btr_localization_zh.txt"
-cp "$work/out/ZHLocalizer.dll" "$work/mod/BepInEx/plugins/"
+cp ../ZHLocalizer/combat_translations.txt "$work/out/ZHLocalizer.dll" "$work/mod/BepInEx/plugins/"
 mkdir -p "$work/mod/BepInEx/config"
 cp BepInEx.cfg "$work/mod/BepInEx/config/"
 cp 繁體中文.command "$work/mod/"

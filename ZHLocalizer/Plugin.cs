@@ -10,17 +10,18 @@ using TMPro;
 
 namespace ZHLocalizer
 {
-    [BepInPlugin("com.antigravity.zhlocalizer", "ZH Localizer", "2.0.0")]
+    [BepInPlugin("com.antigravity.zhlocalizer", "ZH Localizer", "2.1.4")]
     public class Plugin : BasePlugin
     {
         public static BepInEx.Logging.ManualLogSource Logger;
         public static string CachedLocalizationXml = null;
-        public static List<Tuple<Regex, string>> CombatRegexes = new List<Tuple<Regex, string>>();
+        public static CombatTranslator Combat;
+        public static JournalTranslator Journal;
 
         public override void Load()
         {
             Logger = Log;
-            Logger.LogInfo("ZHLocalizer 2.0.0 Plugin Loaded!");
+            Logger.LogInfo("ZHLocalizer 2.1.4 Plugin Loaded!");
             
             // Pre-load our translated XML
             string xmlPath = Path.Combine(Paths.PluginPath, "btr_localization_zh.txt");
@@ -29,6 +30,7 @@ namespace ZHLocalizer
                 if (File.Exists(xmlPath))
                 {
                     CachedLocalizationXml = File.ReadAllText(xmlPath);
+                    Journal = new JournalTranslator(CachedLocalizationXml);
                     Logger.LogInfo("Loaded translated btr_localization_zh.txt successfully!");
                 }
                 else
@@ -47,16 +49,8 @@ namespace ZHLocalizer
             {
                 if (File.Exists(combatDict))
                 {
-                    foreach (var line in File.ReadAllLines(combatDict))
-                    {
-                        if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
-                        var parts = line.Split(new string[] { "::ZH::" }, StringSplitOptions.None);
-                        if (parts.Length == 2)
-                        {
-                            CombatRegexes.Add(new Tuple<Regex, string>(new Regex(parts[0], RegexOptions.IgnoreCase), parts[1].Replace("\\n", "\n")));
-                        }
-                    }
-                    Logger.LogInfo($"Loaded {CombatRegexes.Count} combat regex rules!");
+                    Combat = new CombatTranslator(File.ReadLines(combatDict), message => Logger.LogWarning(message));
+                    Logger.LogInfo($"Loaded {Combat.Count} combat regex rules!");
                 }
             }
             catch (Exception ex)
@@ -229,18 +223,10 @@ namespace ZHLocalizer
         {
             if (string.IsNullOrEmpty(value)) return;
 
+            if (Plugin.Journal != null) value = Plugin.Journal.Translate(value);
+            value = CharacterSheet.Translate(value);
             // Apply combat regex translations
-            if (Plugin.CombatRegexes.Count > 0)
-            {
-                foreach (var rule in Plugin.CombatRegexes)
-                {
-                    if (rule.Item1.IsMatch(value))
-                    {
-                        value = rule.Item1.Replace(value, rule.Item2);
-                        // Removed break; to allow sequential translations (Two-Pass Translation)
-                    }
-                }
-            }
+            if (Plugin.Combat != null) value = Plugin.Combat.Translate(value);
 
             if (!FontLoaded)
             {

@@ -84426,7 +84426,7 @@ KEY: CHEST_ZANDUVAR_CARACK
 
 KEY: CHEST_ROGUE_AUTO_DISARM
 
-  EN: {0} 使用 {1} 100% 的解除陷阱機率，來辨識這個寶箱上的陷阱並將其解除。
+  EN: {0} 的解除陷阱成功率為 100%，已識破並解除寶箱上的陷阱。
   FR: {0} uses {1} 100% chance of disarming traps to identify the trap on this chest and disarm it.
   DE: {0} hat eine 100%ige Chance, Fallen zu entschärfen, um die Falle in dieser Truhe zu finden und zu entschärfen.
 
